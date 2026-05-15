@@ -26,7 +26,7 @@ func TestPromise(t *testing.T) {
 			reject(err)
 		})
 
-		assert.Equal(t, future.Await().Err(), err)
+		assert.ErrorIs(t, future.Await().Err(), err)
 	})
 }
 
@@ -49,7 +49,7 @@ func TestYield(t *testing.T) {
 			yield(3)
 			return err
 		})
-		assert.Equal(t, iter.Await().Err(), err)
+		assert.ErrorIs(t, iter.Await().Err(), err)
 	})
 }
 

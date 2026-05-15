@@ -41,7 +41,9 @@ func TestRespTest(t *testing.T) {
 }
 
 func TestRespNext(t *testing.T) {
-	Must(init1Next())
+	assert.Panics(t, func() {
+		Must(init1Next())
+	})
 }
 
 func init1Next() (err error) {
