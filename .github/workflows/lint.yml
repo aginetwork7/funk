@@ -8,7 +8,7 @@ on:
 
 jobs:
 
-  lint:
+  test:
     runs-on: ubuntu-latest
 
     steps:
@@ -46,6 +46,9 @@ jobs:
           go mod tidy
           git diff --exit-code go.mod
           git diff --exit-code go.sum
+
+      - name: Go Test
+        run: go test ./...
 
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v8
