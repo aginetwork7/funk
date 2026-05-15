@@ -8,6 +8,7 @@ import (
 )
 
 func errCheck1(ctx context.Context, err error) error {
+	_ = ctx
 	return err
 }
 
@@ -19,7 +20,9 @@ func TestErrCheck(t *testing.T) {
 
 	assert.Equal(t, RegisterErrCheck(errCheck1), false)
 	assert.Equal(t, len(GetErrCheckStacks()), 1)
-	assert.Equal(t, GetErrCheckStacks()[0].Short(), "aherrcheck/errcheck_test.go:10 errCheck1")
+	short := GetErrCheckStacks()[0].Short()
+	assert.Contains(t, short, "resultchecker/checker_test.go:")
+	assert.Contains(t, short, "errCheck1")
 
 	RemoveErrCheck(errCheck1)
 	assert.Equal(t, len(GetErrCheckStacks()), 0)

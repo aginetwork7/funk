@@ -2,6 +2,8 @@ package recovery_test
 
 import (
 	"fmt"
+	"os"
+	"os/exec"
 	"testing"
 
 	"github.com/pubgo/funk/assert"
@@ -22,7 +24,18 @@ func testExit() {
 }
 
 func TestExit(t *testing.T) {
-	testExit1()
+	if os.Getenv("TEST_RECOVERY_EXIT") == "1" {
+		testExit1()
+		return
+	}
+
+	cmd := exec.Command(os.Args[0], "-test.run=^TestExit$")
+	cmd.Env = append(os.Environ(), "TEST_RECOVERY_EXIT=1")
+	err := cmd.Run()
+	if exitErr, ok := err.(*exec.ExitError); ok && !exitErr.Success() {
+		return
+	}
+	t.Fatalf("expected recovery.Exit to terminate with a non-zero status, got %v", err)
 }
 
 func TestErr(t *testing.T) {
@@ -67,8 +80,19 @@ func hello() {
 }
 
 func TestTesting(t *testing.T) {
-	defer recovery.Testing(t)
+	if os.Getenv("TEST_RECOVERY_TESTING") == "1" {
+		defer recovery.Testing(t)
 
-	log.Print("test panic")
-	hello()
+		log.Print("test panic")
+		hello()
+		return
+	}
+
+	cmd := exec.Command(os.Args[0], "-test.run=^TestTesting$")
+	cmd.Env = append(os.Environ(), "TEST_RECOVERY_TESTING=1")
+	err := cmd.Run()
+	if exitErr, ok := err.(*exec.ExitError); ok && !exitErr.Success() {
+		return
+	}
+	t.Fatalf("expected recovery.Testing to fail the subprocess test, got %v", err)
 }
