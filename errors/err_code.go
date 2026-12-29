@@ -39,6 +39,11 @@ func NewCodeErrWithMap(code *errorpb.ErrCode, details ...map[string]any) error {
 	return NewCodeErr(code, data)
 }
 
+// NewCodeErrWithMsg returns an error based on a copy of code, with its message
+// replaced by msg. Surrounding whitespace is trimmed; the rest of msg, including
+// its casing, is preserved because it may contain case-sensitive values such as
+// IDs or fingerprints. Any details are appended to the copy. It returns nil if
+// code is nil.
 func NewCodeErrWithMsg(code *errorpb.ErrCode, msg string, details ...proto.Message) error {
 	code = cloneAndCheck(code)
 	if code == nil {
