@@ -18,13 +18,18 @@ func TestErrCode(t *testing.T) {
 }
 
 func TestNewCodeErrWithMsg(t *testing.T) {
-	err1 := errors.NewCodeErrWithMsg(testcodepb.TestErrCodeDbConn, "hello world")
-	var err2 *errors.ErrCode
-	if !errors.As(err1, &err2) {
-		t.Fatal("errors.As should have returned true")
+	// the message is returned as written: ids and fingerprints are case sensitive
+	for _, msg := range []string{
+		"hello world",
+		"remote ssh not supported for dev_id noSuchDev_ABCxyz, key SHA256:pN08",
+	} {
+		err1 := errors.NewCodeErrWithMsg(testcodepb.TestErrCodeDbConn, " "+msg+" ")
+		var err2 *errors.ErrCode
+		if !errors.As(err1, &err2) {
+			t.Fatal("errors.As should have returned true")
+		}
+		if err2.Error() != msg {
+			t.Fatalf("message not match: got %q, want %q", err2.Error(), msg)
+		}
 	}
-	if err2.Error() != "Hello World" {
-		t.Fatal("message not match")
-	}
-	t.Log(err2.Error())
 }
